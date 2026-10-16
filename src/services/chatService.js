@@ -17,10 +17,10 @@ import {
 } from "./policyChatService.js";
 
 const NO_KNOWLEDGE_ANSWER =
-  "I don't have enough information in the currently approved AI Choice sources to answer that. Please use the AI Choice Contact page for more information.";
+  "I don't have enough information in the currently approved New School Choice sources to answer that. Please use the New School Choice Contact page for more information.";
 
 const NO_POLICY_ANSWER =
-  "I don't currently have a matching policy in the AI Choice Map data.";
+  "I don't currently have a matching policy in the New Choice Map data.";
 
 function normalizeHistory(history) {
   if (!Array.isArray(history) || config.chatHistoryMaxMessages === 0) {
@@ -114,7 +114,7 @@ export async function answerChatQuestion(message, history = []) {
         retrievalPlan.directResponse ||
         (retrievalPlan.intent === "conversation"
           ? "You're welcome!"
-          : "I can help with AI Choice, approved EdTech material, and policies listed in the AI Choice Map."),
+          : "I can help with New School Choice, approved education technology material, and policies listed in the New Choice Map."),
       sources: [],
     };
   }
@@ -158,7 +158,7 @@ export async function answerChatQuestion(message, history = []) {
   ) {
     return {
       answer:
-        "I don't have enough matching information in the approved AI Choice sources or the AI Choice Map data to answer that.",
+        "I don't have enough matching information in the approved New School Choice sources or the New Choice Map data to answer that.",
       sources: [],
     };
   }

@@ -2,10 +2,15 @@ import { config } from "../config.js";
 import { createEmbeddings } from "../openai.js";
 import { supabase } from "../supabase.js";
 
-function toPublicBrandText(value, fallback = "AI Choice") {
+function toPublicBrandText(value, fallback = "New School Choice") {
+  // Rebrand only labels/metadata displayed by this API; source passage text
+  // stays untouched, so historical material can still be interpreted accurately.
   return String(value || fallback)
-    .replace(/Frontier Education Project/gi, "AI Choice")
-    .replace(/Frontier/gi, "AI Choice");
+    .replace(/AI Choice Map/gi, "New Choice Map")
+    .replace(/AIChoice\.org/gi, "newschoolchoice.org")
+    .replace(/Frontier Education Project/gi, "New School Choice")
+    .replace(/AI Choice/gi, "New School Choice")
+    .replace(/Frontier/gi, "New School Choice");
 }
 
 function normalizeQueries(queries) {
@@ -41,7 +46,7 @@ async function searchEmbedding(embedding) {
 
   if (error) {
     throw new Error(
-      `Unable to search AI Choice knowledge: ${error.message}`,
+      `Unable to search New School Choice knowledge: ${error.message}`,
     );
   }
 
@@ -115,7 +120,7 @@ export async function retrieveKnowledgeForQueries(queries) {
 }
 
 export function citationLabelForMatch(match) {
-  const sourceTitle = toPublicBrandText(match.source_title, "Approved AI Choice source");
+  const sourceTitle = toPublicBrandText(match.source_title, "Approved New School Choice source");
   const sourceKey = match.source_key || "unknown-source";
   const pageNumber = match.page_number ?? "unknown";
 
@@ -133,7 +138,7 @@ export function buildRetrievedContext(matches) {
 
   for (let index = 0; index < matches.length; index += 1) {
     const match = matches[index];
-    const sourceTitle = toPublicBrandText(match.source_title, "Approved AI Choice source");
+    const sourceTitle = toPublicBrandText(match.source_title, "Approved New School Choice source");
     const sourceKey = match.source_key || "unknown-source";
     const pageNumber = match.page_number ?? "unknown";
     const citationLabel = citationLabelForMatch(match);
@@ -210,7 +215,7 @@ export function toPublicSources(
     seen.add(key);
 
     sources.push({
-      title: toPublicBrandText(match.source_title, "AI Choice source"),
+      title: toPublicBrandText(match.source_title, "New School Choice source"),
       pageNumber: match.page_number,
       sourceUrl: match.source_url,
       documentUrl: match.document_url,
@@ -246,7 +251,7 @@ export async function getKnowledgeStatus() {
 
   const sources = (data || []).map((source) => ({
     ...source,
-    title: toPublicBrandText(source.title, "AI Choice source"),
+    title: toPublicBrandText(source.title, "New School Choice source"),
     publisher: source.publisher
       ? toPublicBrandText(source.publisher, source.publisher)
       : source.publisher,

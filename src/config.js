@@ -147,20 +147,20 @@ export const config = {
   // variables override these safe defaults. Dynamic values use {{placeholder}} syntax.
   contactEmailSubjectTemplate: templateEnv(
     "CONTACT_EMAIL_SUBJECT_TEMPLATE",
-    "[AI Choice] New {{inquiryType}} contact inquiry"
+    "[New School Choice] New {{inquiryType}} contact inquiry"
   ),
   contactEmailTextTemplate: templateEnv(
     "CONTACT_EMAIL_TEXT_TEMPLATE",
-    "A new contact request was submitted on the AI Choice website.\n\nName: {{name}}\nEmail: {{email}}\nInquiry type: {{inquiryType}}\nSubmitted: {{submittedAt}}\nSubmission ID: {{submissionId}}\n\nMessage:\n{{message}}"
+    "A new contact request was submitted on the New School Choice website.\n\nName: {{name}}\nEmail: {{email}}\nInquiry type: {{inquiryType}}\nSubmitted: {{submittedAt}}\nSubmission ID: {{submissionId}}\n\nMessage:\n{{message}}"
   ),
   contactEmailHtmlTemplate: templateEnv(
     "CONTACT_EMAIL_HTML_TEMPLATE",
-    "<h2>New AI Choice contact inquiry</h2><table cellpadding=\"6\" cellspacing=\"0\" border=\"0\"><tr><td><strong>Name</strong></td><td>{{name}}</td></tr><tr><td><strong>Email</strong></td><td>{{email}}</td></tr><tr><td><strong>Inquiry type</strong></td><td>{{inquiryType}}</td></tr><tr><td><strong>Submitted</strong></td><td>{{submittedAt}}</td></tr><tr><td><strong>Submission ID</strong></td><td>{{submissionId}}</td></tr></table><h3>Message</h3><p style=\"white-space:pre-wrap\">{{message}}</p>"
+    "<h2>New School Choice contact inquiry</h2><table cellpadding=\"6\" cellspacing=\"0\" border=\"0\"><tr><td><strong>Name</strong></td><td>{{name}}</td></tr><tr><td><strong>Email</strong></td><td>{{email}}</td></tr><tr><td><strong>Inquiry type</strong></td><td>{{inquiryType}}</td></tr><tr><td><strong>Submitted</strong></td><td>{{submittedAt}}</td></tr><tr><td><strong>Submission ID</strong></td><td>{{submissionId}}</td></tr></table><h3>Message</h3><p style=\"white-space:pre-wrap\">{{message}}</p>"
   ),
 
   parentChapterEmailSubjectTemplate: templateEnv(
     "PARENT_CHAPTER_EMAIL_SUBJECT_TEMPLATE",
-    "[AI Choice] New Parent Chapter Request"
+    "[New School Choice] New Parent Chapter Request"
   ),
   parentChapterEmailTextTemplate: templateEnv(
     "PARENT_CHAPTER_EMAIL_TEXT_TEMPLATE",
@@ -173,15 +173,15 @@ export const config = {
 
   newsletterEmailSubjectTemplate: templateEnv(
     "NEWSLETTER_EMAIL_SUBJECT_TEMPLATE",
-    "[AI Choice] New newsletter signup"
+    "[New School Choice] New newsletter signup"
   ),
   newsletterEmailTextTemplate: templateEnv(
     "NEWSLETTER_EMAIL_TEXT_TEMPLATE",
-    "A new visitor signed up for AI Choice Brief.\n\nEmail: {{email}}\nSubmitted: {{submittedAt}}\nSubmission ID: {{submissionId}}"
+    "A new visitor signed up for the New School Choice newsletter.\n\nEmail: {{email}}\nSubmitted: {{submittedAt}}\nSubmission ID: {{submissionId}}"
   ),
   newsletterEmailHtmlTemplate: templateEnv(
     "NEWSLETTER_EMAIL_HTML_TEMPLATE",
-    "<h2>New AI Choice Brief signup</h2><p>A new visitor signed up for AI Choice Brief.</p><table cellpadding=\"6\" cellspacing=\"0\" border=\"0\"><tr><td><strong>Email</strong></td><td>{{email}}</td></tr><tr><td><strong>Submitted</strong></td><td>{{submittedAt}}</td></tr><tr><td><strong>Submission ID</strong></td><td>{{submissionId}}</td></tr></table>"
+    "<h2>New School Choice newsletter signup</h2><p>A new visitor signed up for the New School Choice newsletter.</p><table cellpadding=\"6\" cellspacing=\"0\" border=\"0\"><tr><td><strong>Email</strong></td><td>{{email}}</td></tr><tr><td><strong>Submitted</strong></td><td>{{submittedAt}}</td></tr><tr><td><strong>Submission ID</strong></td><td>{{submissionId}}</td></tr></table>"
   ),
 };
 

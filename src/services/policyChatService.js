@@ -16,7 +16,7 @@ function policyIdentity(policy) {
 export function policyCitationLabel(policy) {
   const state =
     stringValue(policy.stateCode) || stringValue(policy.stateName) || "Policy";
-  return `[AI Choice Map: ${state} ${policyIdentity(policy)}]`;
+  return `[New Choice Map: ${state} ${policyIdentity(policy)}]`;
 }
 
 export async function retrievePoliciesForChat(policyQuery = {}) {
