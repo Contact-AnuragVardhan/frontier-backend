@@ -60,13 +60,10 @@ function booleanEnv(name, fallback) {
   throw new Error(`${name} must be true or false.`);
 }
 
-
 function templateEnv(name, fallback) {
   const raw = process.env[name];
   if (raw === undefined || raw === null || raw === "") return fallback;
 
-  // This allows Render/.env values such as "Line 1\\nLine 2" to become a
-  // real multiline text template while still supporting true multiline values.
   return raw
     .replaceAll("\\r\\n", "\r\n")
     .replaceAll("\\n", "\n")
@@ -137,14 +134,10 @@ export const config = {
     : optionalEnv("EMAIL_FROM_ADDRESS"),
   emailRequestTimeoutMs: positiveInteger("EMAIL_REQUEST_TIMEOUT_MS", 15000),
 
-  // Each form/screen has its own recipient environment variable so the destination
-  // can be changed independently without a code deployment.
   contactFormToEmails: emailList("CONTACT_FORM_TO_EMAIL", emailNotificationsEnabled),
   newsletterSignupToEmails: emailList("NEWSLETTER_SIGNUP_TO_EMAIL", emailNotificationsEnabled),
   parentChapterToEmails: emailList("PARENT_CHAPTER_TO_EMAIL", emailNotificationsEnabled),
 
-  // Each form also has independent subject/text/HTML templates. Values from environment
-  // variables override these safe defaults. Dynamic values use {{placeholder}} syntax.
   contactEmailSubjectTemplate: templateEnv(
     "CONTACT_EMAIL_SUBJECT_TEMPLATE",
     "[New School Choice] New {{inquiryType}} contact inquiry"

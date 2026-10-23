@@ -1,6 +1,3 @@
--- AI Choice Map: allow Universal School Choice as a normalized policy category.
--- Safe migration for existing databases. This changes only the two category
--- CHECK constraints and preserves all rows, indexes, RLS, triggers, and other schema objects.
 
 begin;
 

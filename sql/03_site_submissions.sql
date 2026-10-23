@@ -20,5 +20,3 @@ create index if not exists site_submissions_notification_status_idx
 
 alter table public.site_submissions enable row level security;
 
--- No anon/authenticated policies are created intentionally.
--- The Node backend writes using the server-side Supabase secret/service-role key.

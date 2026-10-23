@@ -347,9 +347,6 @@ Return ONLY valid JSON in this exact shape:
     const queries = needsKnowledge
       ? uniqueStrings(
           [
-            // Always preserve the exact current user question as the primary
-            // retrieval query. Planner rewrites are useful supplements, but
-            // they must not crowd out the wording that the user actually sent.
             question,
             standaloneQuestion,
             ...(Array.isArray(parsed?.queries) ? parsed.queries : []),
@@ -499,8 +496,6 @@ Return ONLY valid JSON:
       usedCitations,
     };
   } catch {
-    // Safe compatibility fallback: keep the text as the answer. The service layer
-    // will infer exact citation labels that appear in it before exposing sources.
     return {
       answer: text,
       usedCitations: [],

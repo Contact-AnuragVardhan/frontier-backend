@@ -73,8 +73,6 @@ async function deliverSubmissionNotification(id, emailOptions) {
     await markNotificationFailed(id, error);
     console.error(`Site submission ${id} notification failed:`, error);
 
-    // The visitor's submission is already safely stored in Supabase. Do not make the
-    // form look unsuccessful just because the internal notification email failed.
     return { status: "failed" };
   }
 }

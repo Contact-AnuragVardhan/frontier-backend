@@ -34,9 +34,6 @@ function applyPolicyFilters(query, filters = {}) {
   }
 
   if (category && category.toLowerCase() !== "all") {
-    // `categories` is the normalized multi-category source used by the map.
-    // This intentionally stays source-agnostic: any future normalized category
-    // inserted by policy ingestion can be queried here without source-specific code.
     query = query.contains("categories", [category]);
   }
 
@@ -49,8 +46,6 @@ function applyPolicyFilters(query, filters = {}) {
   }
 
   if (searchText) {
-    // Optional free text is deliberately limited to the normalized display title.
-    // More specific fields above should be preferred whenever the planner can extract them.
     query = query.ilike("title", `%${escapeLikePattern(searchText)}%`);
   }
 
@@ -71,18 +66,10 @@ export async function getPolicies(filters = {}) {
   return rows.map(toPolicyDto);
 }
 
-/**
- * Chatbot-specific policy lookup using the exact same normalized `policies`
- * table and filter logic as the map API. The extra row is used only to detect
- * truncation so a large result set is never silently presented as complete.
- */
 async function resolveChatCategory(category) {
   const requested = cleanFilter(category);
   if (!requested || requested.toLowerCase() === "all") return requested;
 
-  // Resolve against the categories actually present in the normalized table.
-  // This keeps chatbot retrieval future-proof without embedding a category list
-  // or any research-source-specific knowledge in code.
   const options = await getPolicyOptions();
   const requestedLower = requested.toLowerCase();
   const categories = options.categories || [];

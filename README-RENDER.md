@@ -61,6 +61,10 @@ A `render.yaml` file is included if you prefer to create the service using a Ren
 - `POST /api/site/newsletter`
 - `POST /api/site/parent-chapter`
 
+## Database scripts
+
+`sql/00_reset_v1_mock_table.sql` drops `public.policies` and its data. Run it only when intentionally resetting the old v1/mock table. `sql/01_table.sql` creates a new policies table; it does not upgrade an existing one.
+
 ## Email setup
 
 If the Resend sender/domain is not ready yet, set:

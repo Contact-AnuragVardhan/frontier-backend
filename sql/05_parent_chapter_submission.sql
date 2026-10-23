@@ -1,4 +1,3 @@
--- Parent Chapter form support. Safe to run after the existing site_submissions migrations.
 
 alter table public.site_submissions
   add column if not exists city_state text,

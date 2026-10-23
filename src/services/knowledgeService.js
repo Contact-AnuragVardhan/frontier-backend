@@ -3,8 +3,6 @@ import { createEmbeddings } from "../openai.js";
 import { supabase } from "../supabase.js";
 
 function toPublicBrandText(value, fallback = "New School Choice") {
-  // Rebrand only labels/metadata displayed by this API; source passage text
-  // stays untouched, so historical material can still be interpreted accurately.
   return String(value || fallback)
     .replace(/AI Choice Map/gi, "New Choice Map")
     .replace(/AIChoice\.org/gi, "newschoolchoice.org")

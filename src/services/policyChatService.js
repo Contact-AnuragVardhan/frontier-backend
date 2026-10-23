@@ -148,15 +148,12 @@ export function toPublicPolicySources(policies, usedCitations = []) {
     seen.add(key);
 
     sources.push({
-      // Keep the existing chatbot source shape so the UI can continue rendering
-      // sources without a policy-specific rewrite.
       title: policy.title || `${policy.stateName || "Policy"} ${policyIdentity(policy)}`,
       pageNumber: null,
       sourceUrl: policy.sourceUrl || null,
       documentUrl: policy.researchSourceUrl || null,
       citationLabel,
 
-      // Additive metadata is safe for existing clients and useful to future UI work.
       sourceType: "policy",
       stateCode: policy.stateCode || null,
       stateName: policy.stateName || null,

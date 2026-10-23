@@ -1,5 +1,3 @@
--- Run this migration if public.site_submissions was already created using the
--- earlier schema. It is safe to run more than once.
 
 alter table public.site_submissions
   add column if not exists notification_status text not null default 'pending',
