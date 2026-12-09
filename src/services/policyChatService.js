@@ -1,5 +1,6 @@
 import { config } from "../config.js";
 import { searchPoliciesForChat } from "./policyService.js";
+import { policyCollectionLabel } from "./policyScope.js";
 
 function stringValue(value) {
   return value == null ? "" : String(value).trim();
@@ -16,7 +17,7 @@ function policyIdentity(policy) {
 export function policyCitationLabel(policy) {
   const state =
     stringValue(policy.stateCode) || stringValue(policy.stateName) || "Policy";
-  return `[New Choice Map: ${state} ${policyIdentity(policy)}]`;
+  return `[${policyCollectionLabel(policy)}: ${state} ${policyIdentity(policy)}]`;
 }
 
 export async function retrievePoliciesForChat(policyQuery = {}) {
@@ -70,6 +71,7 @@ export function buildPolicyContext(policies, { truncated = false, limit = null }
       `Citation label: ${policyCitationLabel(policy)}`,
     ];
 
+    addField(lines, "Collection", policyCollectionLabel(policy));
     addField(lines, "State", policy.stateName);
     addField(lines, "State code", policy.stateCode);
     addField(lines, "Policy identifier", policy.policyIdentifier);

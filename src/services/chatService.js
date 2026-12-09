@@ -4,7 +4,7 @@ import {
 } from "../openai.js";
 import { config } from "../config.js";
 import {
-  buildRetrievedContext,
+  buildRetrievedContextResult,
   inferCitationsFromAnswer,
   retrieveKnowledgeForQueries,
   toPublicSources,
@@ -20,7 +20,7 @@ const NO_KNOWLEDGE_ANSWER =
   "I don't have enough information in the currently approved New School Choice sources to answer that. Please use the New School Choice Contact page for more information.";
 
 const NO_POLICY_ANSWER =
-  "I don't currently have a matching policy in the New Choice Map data.";
+  "I don't currently have a matching policy in Find Choice data.";
 
 function normalizeHistory(history) {
   if (!Array.isArray(history) || config.chatHistoryMaxMessages === 0) {
@@ -114,7 +114,7 @@ export async function answerChatQuestion(message, history = []) {
         retrievalPlan.directResponse ||
         (retrievalPlan.intent === "conversation"
           ? "You're welcome!"
-          : "I can help with New School Choice, approved education technology material, and policies listed in the New Choice Map."),
+          : "I can help with New School Choice, Find Choice, and approved school choice or education research."),
       sources: [],
     };
   }
@@ -158,14 +158,15 @@ export async function answerChatQuestion(message, history = []) {
   ) {
     return {
       answer:
-        "I don't have enough matching information in the approved New School Choice sources or the New Choice Map data to answer that.",
+        "I don't have enough matching information in the approved New School Choice sources or Find Choice data to answer that.",
       sources: [],
     };
   }
 
-  const knowledgeContext = needsKnowledge
-    ? buildRetrievedContext(knowledgeMatches)
-    : "";
+  const selectedKnowledge = needsKnowledge
+    ? buildRetrievedContextResult(knowledgeMatches)
+    : { context: "", matches: [] };
+  const knowledgeContext = selectedKnowledge.context;
   const policyContext = needsPolicy
     ? buildPolicyContext(policies, {
         truncated: policyResult.truncated,
@@ -192,7 +193,7 @@ export async function answerChatQuestion(message, history = []) {
   });
 
   const inferredCitations = uniqueStrings([
-    ...inferCitationsFromAnswer(knowledgeMatches, grounded.answer),
+    ...inferCitationsFromAnswer(selectedKnowledge.matches, grounded.answer),
     ...inferPolicyCitationsFromAnswer(policies, grounded.answer),
   ]);
 
@@ -204,7 +205,7 @@ export async function answerChatQuestion(message, history = []) {
   return {
     answer: grounded.answer,
     sources: [
-      ...toPublicSources(knowledgeMatches, usedCitations),
+      ...toPublicSources(selectedKnowledge.matches, usedCitations),
       ...toPublicPolicySources(policies, usedCitations),
     ],
   };

@@ -4,6 +4,8 @@ import { config } from "./config.js";
 import { policiesRouter } from "./routes/policies.js";
 import { chatRouter } from "./routes/chat.js";
 import { siteRouter } from "./routes/site.js";
+import { contentRouter } from "./routes/content.js";
+import { adminRouter } from "./routes/admin.js";
 
 const app = express();
 app.disable("x-powered-by");
@@ -33,6 +35,8 @@ app.get("/health", (_req, res) =>
 app.use("/api/policies", policiesRouter);
 app.use("/api/chat", chatRouter);
 app.use("/api/site", siteRouter);
+app.use("/api/content", contentRouter);
+app.use("/api/admin", adminRouter);
 
 app.use((_req, res) => res.status(404).json({ error: "Route not found." }));
 app.use((error, _req, res, _next) => {

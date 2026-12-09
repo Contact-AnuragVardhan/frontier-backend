@@ -1,10 +1,12 @@
 import { config } from "../config.js";
 import { createEmbeddings } from "../openai.js";
 import { supabase } from "../supabase.js";
+import { retrieveWebsiteKnowledge } from "./websiteKnowledgeService.js";
+import { SUPERSEDED_SOURCE_KEYS, combineKnowledge, selectKnowledgeContext, provenanceForMatch } from "./knowledgeContext.js";
 
 function toPublicBrandText(value, fallback = "New School Choice") {
   return String(value || fallback)
-    .replace(/AI Choice Map/gi, "New Choice Map")
+    .replace(/AI Choice Map/gi, "Find Choice")
     .replace(/AIChoice\.org/gi, "newschoolchoice.org")
     .replace(/Frontier Education Project/gi, "New School Choice")
     .replace(/AI Choice/gi, "New School Choice")
@@ -48,7 +50,7 @@ async function searchEmbedding(embedding) {
     );
   }
 
-  return data || [];
+  return (data || []).filter(match => !SUPERSEDED_SOURCE_KEYS.has(match.source_key));
 }
 
 function mergeMatches(resultSets) {
@@ -104,9 +106,9 @@ export async function retrieveKnowledge(question) {
   return retrieveKnowledgeForQueries([question]);
 }
 
-export async function retrieveKnowledgeForQueries(queries) {
+async function retrieveDocumentKnowledge(queries) {
   const normalizedQueries = normalizeQueries(queries);
-  if (normalizedQueries.length === 0) return [];
+  if (normalizedQueries.length === 0 || SUPERSEDED_SOURCE_KEYS.has(config.knowledgeSourceKey)) return [];
 
   const embeddings = await createEmbeddings(normalizedQueries);
 
@@ -115,6 +117,11 @@ export async function retrieveKnowledgeForQueries(queries) {
   );
 
   return mergeMatches(resultSets);
+}
+
+export async function retrieveKnowledgeForQueries(queries) {
+  const normalized = normalizeQueries(queries);
+  return combineKnowledge(normalized, retrieveWebsiteKnowledge, retrieveDocumentKnowledge);
 }
 
 export function citationLabelForMatch(match) {
@@ -130,41 +137,24 @@ export function citationLabelForMatch(match) {
       }]`;
 }
 
-export function buildRetrievedContext(matches) {
-  let usedChars = 0;
-  const sections = [];
-
-  for (let index = 0; index < matches.length; index += 1) {
-    const match = matches[index];
+export function buildRetrievedContextResult(matches) {
+  return selectKnowledgeContext(matches, config.ragMaxContextChars, (match, index) => {
     const sourceTitle = toPublicBrandText(match.source_title, "Approved New School Choice source");
-    const sourceKey = match.source_key || "unknown-source";
-    const pageNumber = match.page_number ?? "unknown";
-    const citationLabel = citationLabelForMatch(match);
-
-    const section = [
-      `CONTEXT ITEM ${index + 1}`,
+    return [
+      `CONTEXT ITEM ${index}`,
       `Source: ${sourceTitle}`,
-      `Source key: ${sourceKey}`,
-      `Page: ${pageNumber}`,
-      `Citation label: ${citationLabel}`,
+      `Source key: ${match.source_key || "unknown-source"}`,
+      `Page: ${match.page_number ?? "unknown"}`,
+      `Provenance: ${provenanceForMatch(match)}`,
+      `Citation label: ${citationLabelForMatch(match)}`,
       "Passage:",
       String(match.content || "").trim(),
     ].join("\n");
+  });
+}
 
-    if (!section.trim()) continue;
-
-    if (
-      usedChars + section.length >
-      config.ragMaxContextChars
-    ) {
-      break;
-    }
-
-    sections.push(section);
-    usedChars += section.length;
-  }
-
-  return sections.join("\n\n---\n\n");
+export function buildRetrievedContext(matches) {
+  return buildRetrievedContextResult(matches).context;
 }
 
 export function inferCitationsFromAnswer(matches, answer) {
@@ -239,7 +229,7 @@ export async function getKnowledgeStatus() {
     );
   }
 
-  const { data, error } = await query;
+  const [{ data, error }, live] = await Promise.all([query, retrieveWebsiteKnowledge()]);
 
   if (error) {
     throw new Error(
@@ -247,7 +237,7 @@ export async function getKnowledgeStatus() {
     );
   }
 
-  const sources = (data || []).map((source) => ({
+  const sources = (data || []).filter(source => !SUPERSEDED_SOURCE_KEYS.has(source.source_key)).map((source) => ({
     ...source,
     title: toPublicBrandText(source.title, "New School Choice source"),
     publisher: source.publisher
@@ -255,9 +245,14 @@ export async function getKnowledgeStatus() {
       : source.publisher,
   }));
 
+  if (live.length) sources.push({
+    source_key: "live-website", title: "Current published website", publisher: "New School Choice",
+    status: "ready", chunk_count: live.length, embedding_model: null, embedding_dimensions: null,
+    ingested_at: null, source_type: "live_database",
+  });
   return {
     ready:
-      sources.length > 0 &&
+      live.length > 0 &&
       sources.every((source) => source.status === "ready"),
     sourceCount: sources.length,
     totalChunks: sources.reduce(

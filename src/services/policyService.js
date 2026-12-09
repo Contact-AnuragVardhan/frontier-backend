@@ -1,5 +1,6 @@
 import { supabase } from "../supabase.js";
 import { toPolicyDto } from "../utils/policyDto.js";
+import { normalizeChoiceCategory, SCHOOL_CHOICE_CATEGORY } from "./policyScope.js";
 
 const CHAT_POLICY_RESULT_LIMIT = 250;
 
@@ -67,8 +68,8 @@ export async function getPolicies(filters = {}) {
 }
 
 async function resolveChatCategory(category) {
-  const requested = cleanFilter(category);
-  if (!requested || requested.toLowerCase() === "all") return requested;
+  const requested = normalizeChoiceCategory(category);
+  if (!requested || requested.toLowerCase() === "all" || requested === SCHOOL_CHOICE_CATEGORY) return requested;
 
   const options = await getPolicyOptions();
   const requestedLower = requested.toLowerCase();
